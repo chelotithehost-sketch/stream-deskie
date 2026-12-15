@@ -1,0 +1,15 @@
+#!/bin/sh
+# Chromium tuned for a container without a GPU.
+# PRIVATE_MODE=true  -> incognito, nothing saved (logins, history and cookies vanish when the browser closes)
+# default            -> profile saved in /home/desk/.chromium-profile (survives restarts if /home/desk is a volume)
+if [ "${PRIVATE_MODE:-false}" = "true" ]; then
+  PROFILE_ARGS="--user-data-dir=/tmp/chromium-private --incognito"
+else
+  PROFILE_ARGS="--user-data-dir=/home/desk/.chromium-profile"
+fi
+exec chromium $PROFILE_ARGS \
+  --no-sandbox --disable-gpu --disable-dev-shm-usage \
+  --no-first-run --no-default-browser-check --password-store=basic \
+  --disable-features=Translate \
+  --window-position=0,0 --window-size=1280,690 \
+  "$@"
